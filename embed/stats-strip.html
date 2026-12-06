@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vent Pro stats</title>
+  <!--
+    Vent Pro stats strip for the homepage, just above the review carousel.
+    Preview this file on its own. To place it on ventpro.com, copy:
+      1. the font stylesheet line below
+      2. the style block that starts with .stats-strip
+      3. the section.stats-strip
+      4. the JSON script and the script after it
+    Leave the "preview shell" style block on this page only.
+    Live numbers: https://ventproductandventcare.github.io/ventpro-live-stats/stats.json
+    If that file cannot be loaded, or it is lower than the numbers in the HTML, those numbers stay.
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:ital,wght@0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
+  <style id="vp-preview-shell">
+    /* Preview shell for opening this file by itself. Do not copy this block onto ventpro.com. */
+    body { margin: 0; background: #EEF2F5; }
+  </style>
+  <style>
+    .stats-strip {
+      --navy: #003E6A;
+      --gold: #F9C20A;
+      --white: #FFFFFF;
+      background: var(--navy);
+      color: var(--white);
+      padding: 64px 24px 56px;
+      font-family: "Jost", "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+    .stats-strip, .stats-strip * { box-sizing: border-box; }
+    .stats-strip p { margin: 0; }
+    .stats-strip .stats-inner { max-width: 1190px; margin: 0 auto; text-align: center; }
+    .stats-strip .stats-kicker {
+      font-family: "Montserrat", "Arial Black", sans-serif;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .stats-strip .stats-title {
+      font-family: "Montserrat", "Arial Black", sans-serif;
+      font-weight: 900;
+      font-size: 38px;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+      color: var(--white);
+      margin: 0 0 16px;
+    }
+    .stats-strip .stats-title mark {
+      background: var(--gold);
+      color: var(--navy);
+      padding: 0 8px 2px;
+      font-weight: 900;
+    }
+    .stats-strip .stats-proof {
+      font-size: 18px;
+      font-weight: 400;
+      color: #E8EEF3;
+      max-width: 820px;
+      margin: 0 auto 40px;
+      line-height: 1.55;
+    }
+    .stats-strip .stat-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid rgba(255,255,255,0.18);
+      border-bottom: 1px solid rgba(255,255,255,0.18);
+    }
+    .stats-strip .stat-cards.has-reviews { grid-template-columns: repeat(5, 1fr); }
+    .stats-strip .stat-card {
+      padding: 28px 16px 24px;
+      border-right: 1px solid rgba(255,255,255,0.18);
+    }
+    .stats-strip .stat-card:last-child { border-right: 0; }
+    .stats-strip .stat-number {
+      font-family: "Montserrat", "Arial Black", sans-serif;
+      font-weight: 900;
+      font-size: 52px;
+      letter-spacing: 0.2px;
+      line-height: 1;
+      color: var(--gold);
+      margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats-strip .stat-label {
+      font-family: "Montserrat", "Arial Black", sans-serif;
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+    .stats-strip .stat-subrating {
+      display: block;
+      margin-top: 8px;
+      font-family: "Jost", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+      letter-spacing: 0.2px;
+      text-transform: none;
+      color: #E8EEF3;
+    }
+    .stats-strip .stats-live {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #B8C7D4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px 0;
+    }
+    .stats-strip .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      margin-right: 8px;
+      display: inline-block;
+      animation: vp-pulse 2s ease-in-out infinite;
+    }
+    @keyframes vp-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+    @media (prefers-reduced-motion: reduce) { .stats-strip .live-dot { animation: none; } }
+    .stats-strip .stats-note {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #B8C7D4;
+    }
+    .stats-strip [hidden] { display: none !important; }
+    @media (max-width: 1100px) {
+      .stats-strip .stat-cards,
+      .stats-strip .stat-cards.has-reviews { grid-template-columns: 1fr 1fr; }
+      .stats-strip .stat-card {
+        border-right: 1px solid rgba(255,255,255,0.18);
+        border-bottom: 1px solid rgba(255,255,255,0.18);
+      }
+      .stats-strip .stat-card:nth-child(2n) { border-right: 0; }
+      .stats-strip .stat-card:nth-child(n+3) { border-bottom: 0; }
+      .stats-strip .stat-cards.has-reviews .stat-card:nth-child(3),
+      .stats-strip .stat-cards.has-reviews .stat-card:nth-child(4) {
+        border-bottom: 1px solid rgba(255,255,255,0.18);
+      }
+      .stats-strip .stat-cards.has-reviews .stat-card:last-child {
+        grid-column: 1 / -1;
+        border-right: 0;
+        border-bottom: 0;
+      }
+      .stats-strip .stats-title { font-size: 30px; }
+      .stats-strip .stat-number { font-size: 40px; }
+    }
+    @media (max-width: 520px) {
+      .stats-strip { padding: 48px 16px 40px; }
+      .stats-strip .stats-title { font-size: 26px; }
+      .stats-strip .stats-proof { font-size: 16px; }
+      .stats-strip .stat-number { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="stats-strip" aria-label="Company statistics" data-endpoint="https://ventproductandventcare.github.io/ventpro-live-stats/stats.json">
+    <div class="stats-inner">
+      <p class="stats-kicker">Trusted in Arizona</p>
+      <h2 class="stats-title">Recommended by <mark>people like you</mark></h2>
+      <p class="stats-proof">Serving Prescott and the Phoenix Valley since 2019 with a 5.0 Google rating on both listings.</p>
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="stat-number" data-stat="jobs_completed" aria-live="off">9,617</div>
+          <div class="stat-label">Jobs completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" data-stat="homes_served" aria-live="off">5,759</div>
+          <div class="stat-label">Homes served</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">5.0</div>
+          <div class="stat-label">Google rating</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">7+</div>
+          <div class="stat-label">Years in business</div>
+        </div>
+      </div>
+      <p class="stats-live"><span class="live-dot" aria-hidden="true"></span><span>Updated live from our job records</span> &nbsp;·&nbsp; <span id="vp-updated">Last updated December 6, 2026, 10:18 AM MST</span></p>
+      <p class="stats-note">NADCA member &nbsp;·&nbsp; Arizona ROC #355221 &nbsp;·&nbsp; Job and home counts come from our Housecall Pro records</p>
+    </div>
+  </section>
+  <template id="vp-review-template">
+    <div class="stat-card" id="vp-review-card">
+      <div class="stat-number" data-stat="review_count" aria-live="off">0</div>
+      <div class="stat-label">Google reviews<span class="stat-subrating" id="vp-review-rating">5.0 rating</span></div>
+    </div>
+  </template>
+
+  <script type="application/json" id="vp-stats-data">{"jobs_completed": 9617, "homes_served": 5759, "updated_at": "2026-12-06T17:18:42Z"}</script>
+  <script>
+  (function () {
+    var strip = document.querySelector(".stats-strip");
+    if (!strip) return;
+    var nodes = strip.querySelectorAll("[data-stat]");
+    var fmt = new Intl.NumberFormat("en-US");
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var data = {};
+    try { data = JSON.parse(document.getElementById("vp-stats-data").textContent); } catch (e) {}
+    var ENDPOINT = (strip.getAttribute("data-endpoint") || "").trim();
+
+    function isCount(n) {
+      return typeof n === "number" && Number.isFinite(n) && n >= 0 && Math.floor(n) === n;
+    }
+    function isRating(n) {
+      return typeof n === "number" && Number.isFinite(n) && n >= 1 && n <= 5;
+    }
+    function valid(d) {
+      return d && isCount(d.jobs_completed) && isCount(d.homes_served);
+    }
+    function combinedReviews(j) {
+      var r = j && j.reviews;
+      if (!r || !r.prescott || !r.phoenix) return null;
+      var a = r.prescott, b = r.phoenix;
+      if (!isCount(a.count) || !isCount(b.count) || !isRating(a.rating) || !isRating(b.rating)) return null;
+      var left = Number(a.rating).toFixed(1);
+      var right = Number(b.rating).toFixed(1);
+      var line = (left === "5.0" && right === "5.0")
+        ? "5.0 rating"
+        : "Prescott " + left + " · Phoenix " + right;
+      return { count: a.count + b.count, line: line };
+    }
+    function show(d) {
+      nodes.forEach(function (n) {
+        var key = n.getAttribute("data-stat");
+        if (!Object.prototype.hasOwnProperty.call(d, key) || !isCount(d[key])) return;
+        n.textContent = fmt.format(d[key]);
+      });
+      var u = document.getElementById("vp-updated");
+      if (u && d.updated_at) {
+        var dt = new Date(d.updated_at);
+        if (!isNaN(dt.getTime())) {
+          u.textContent = "Last updated " + dt.toLocaleString("en-US", {
+            timeZone: "America/Phoenix", month: "long", day: "numeric", year: "numeric",
+            hour: "numeric", minute: "2-digit"
+          }) + " MST";
+        }
+      }
+    }
+    function countUp(d) {
+      if (reduce) { show(d); return; }
+      var start = performance.now(), dur = 1800;
+      function ease(t) { return 1 - Math.pow(1 - t, 3); }
+      (function tick(now) {
+        var p = Math.min(1, (now - start) / dur), e = ease(p);
+        nodes.forEach(function (n) {
+          var key = n.getAttribute("data-stat");
+          if (!Object.prototype.hasOwnProperty.call(d, key) || !isCount(d[key])) return;
+          n.textContent = fmt.format(Math.round(d[key] * e));
+        });
+        if (p < 1) requestAnimationFrame(tick);
+        else { show(d); strip.setAttribute("data-counted", "true"); }
+      })(start);
+    }
+    function accept(live) {
+      var next = {
+        jobs_completed: data.jobs_completed,
+        homes_served: data.homes_served,
+        updated_at: data.updated_at
+      };
+      if (valid(live) && live.jobs_completed >= data.jobs_completed && live.homes_served >= data.homes_served) {
+        next.jobs_completed = live.jobs_completed;
+        next.homes_served = live.homes_served;
+        if (live.updated_at) next.updated_at = live.updated_at;
+      }
+      var reviews = combinedReviews(live);
+      if (reviews) {
+        next.review_count = reviews.count;
+        next.review_line = reviews.line;
+      }
+      return next;
+    }
+    function revealReviews(d) {
+      if (!isCount(d.review_count)) return;
+      var grid = strip.querySelector(".stat-cards");
+      var card = document.getElementById("vp-review-card");
+      if (!card) {
+        var tpl = document.getElementById("vp-review-template");
+        if (!tpl || !grid) return;
+        card = tpl.content.firstElementChild.cloneNode(true);
+        grid.insertBefore(card, grid.lastElementChild);
+      }
+      var line = card.querySelector(".stat-subrating");
+      if (line && d.review_line) line.textContent = d.review_line;
+      grid.classList.add("has-reviews");
+      nodes = strip.querySelectorAll("[data-stat]");
+    }
+    function loadLive() {
+      return new Promise(function (resolve) {
+        if (!ENDPOINT) { resolve(null); return; }
+        var done = false;
+        var timer = setTimeout(function () {
+          if (done) return;
+          done = true;
+          resolve(null);
+        }, 8000);
+        fetch(ENDPOINT, { cache: "no-store" }).then(function (r) {
+          if (!r.ok) throw new Error("status");
+          return r.json();
+        }).then(function (j) {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          resolve(j);
+        }).catch(function () {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          resolve(null);
+        });
+      });
+    }
+    function run() {
+      loadLive().then(function (live) {
+        var d = accept(live);
+        revealReviews(d);
+        countUp(d);
+      });
+    }
+    if (!("IntersectionObserver" in window)) {
+      run();
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (en) { return en.isIntersecting; })) { io.disconnect(); run(); }
+    }, { threshold: 0.35 });
+    io.observe(strip);
+  })();
+  </script>
+</body>
+</html>

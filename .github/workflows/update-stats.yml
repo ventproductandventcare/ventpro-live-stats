@@ -1,0 +1,76 @@
+# Refresh the public stats.json that ventpro.com reads.
+# Housecall Pro totals every 15 minutes. Google review totals once a day.
+# A successful refresh commits stats.json on gh-pages. Those commits are
+# repository activity, so GitHub does not disable this schedule after 60
+# quiet days. If nothing can be refreshed for 45 days, the publish step
+# makes one empty commit so the clock still resets.
+
+name: Update live stats
+
+on:
+  schedule:
+    # Offset from the top of the hour. GitHub drops some jobs queued at :00.
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      refresh_reviews:
+        description: Also refresh Google review counts (skipped if those secrets are not set)
+        type: boolean
+        default: true
+
+# Write access is only for publishing the gh-pages branch.
+permissions:
+  contents: write
+
+concurrency:
+  group: update-live-stats
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Publish stats.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: true
+
+      - name: Load the currently published stats
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/stats"
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch --quiet --depth=1 origin gh-pages
+            if ! git show FETCH_HEAD:stats.json > "$RUNNER_TEMP/stats/previous.json"; then
+              rm -f "$RUNNER_TEMP/stats/previous.json"
+              echo "gh-pages has no stats.json yet."
+            fi
+          else
+            echo "gh-pages does not exist yet. Starting from the last known counts."
+          fi
+
+      - name: Build stats.json
+        env:
+          HCP_API_KEY: ${{ secrets.HCP_API_KEY }}
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          PLACE_ID_PRESCOTT: ${{ secrets.PLACE_ID_PRESCOTT || vars.PLACE_ID_PRESCOTT }}
+          PLACE_ID_PHOENIX: ${{ secrets.PLACE_ID_PHOENIX || vars.PLACE_ID_PHOENIX }}
+          REVIEWS_FORCE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.refresh_reviews == 'true' && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          args=(scripts/update_stats.py --output "$RUNNER_TEMP/stats/stats.json")
+          if [ -s "$RUNNER_TEMP/stats/previous.json" ]; then
+            args+=(--previous "$RUNNER_TEMP/stats/previous.json")
+          fi
+          python3 "${args[@]}"
+
+      - name: Publish to GitHub Pages
+        run: |
+          set -euo pipefail
+          previous=""
+          if [ -s "$RUNNER_TEMP/stats/previous.json" ]; then
+            previous="$RUNNER_TEMP/stats/previous.json"
+          fi
+          bash scripts/publish_gh_pages.sh "$RUNNER_TEMP/stats/stats.json" site "$previous"
