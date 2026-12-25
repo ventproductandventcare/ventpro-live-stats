@@ -1,17 +1,17 @@
 {
   "jobs_completed": 9702,
   "homes_served": 5808,
-  "updated_at": "2026-12-24T20:35:26Z",
+  "updated_at": "2026-12-25T00:43:38Z",
   "reviews": {
     "prescott": {
       "rating": 5.0,
       "count": 1133,
-      "updated_at": "2026-12-23T20:47:02Z"
+      "updated_at": "2026-12-25T00:43:38Z"
     },
     "phoenix": {
       "rating": 5.0,
       "count": 453,
-      "updated_at": "2026-12-23T20:47:02Z"
+      "updated_at": "2026-12-25T00:43:38Z"
     }
   }
 }
